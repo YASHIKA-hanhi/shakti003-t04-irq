@@ -26,9 +26,10 @@ module shakti003_irq_clint (
             mtime    <= 64'd0;
             mtimecmp <= 64'hFFFF_FFFF_FFFF_FFFF;
         end else begin
-            if (clk_en) begin
-                mtime <= mtime + 64'd1;
-            end
+            if (clk_en && !(reg_we &&
+    (reg_addr == 16'hBFF8 || reg_addr == 16'hBFFC))) begin
+    mtime <= mtime + 64'd1;
+end
 
             if (reg_we) begin
                 case (reg_addr)

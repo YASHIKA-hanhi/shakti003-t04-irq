@@ -99,6 +99,27 @@ module irq_clint_tb;
             $display("FAIL: irq_sw did not clear when msip=0");
             errors = errors + 1;
         end
+                // Additional register read/write tests
+        clk_en = 1'b0;
+
+        // Test MTIME lower and upper registers
+        write_reg(16'hBFF8, 32'h89ABCDEF);
+        write_reg(16'hBFFC, 32'h01234567);
+
+        check_reg(16'hBFF8, 32'h89ABCDEF, "MTIME_LO");
+        check_reg(16'hBFFC, 32'h01234567, "MTIME_HI");
+
+        // Test MTIMECMP lower and upper registers
+        write_reg(16'h4000, 32'h76543210);
+        write_reg(16'h4004, 32'hFEDCBA98);
+
+        check_reg(16'h4000, 32'h76543210, "MTIMECMP_LO");
+        check_reg(16'h4004, 32'hFEDCBA98, "MTIMECMP_HI");
+
+        // Test unmapped register address
+        check_reg(16'h1234, 32'h00000000, "UNMAPPED_ADDR");
+
+        clk_en = 1'b1;
 
         // 3. Test MTIMECMP / MTIME (timer interrupt)
         write_reg(16'hBFFC, 32'h0000_0000); // mtime_hi = 0
